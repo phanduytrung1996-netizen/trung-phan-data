@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trung Phan Data v1.0.0 — Phần Mềm Quản Lý Dữ Liệu, Kho & Thống Kê Hằng Ngày (Miễn Phí)</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --surface: #ffffff;
+      --surface-soft: #edf2f9;
+      --border: #d4dfee;
+      --ink: #10243e;
+      --muted: #4b617d;
+      --accent: #1d4ed8;
+      --accent-dark: #1e3a8a;
+      --accent-soft: #dbeafe;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg); color: var(--ink); min-height: 100vh; line-height: 1.5;
+    }
+    .app-shell { display: grid; grid-template-columns: 258px 1fr; min-height: 100vh; }
+    .sidebar {
+      background: #0f213d; color: #e2ecfb; padding: 20px 14px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      padding: 6px 8px 14px; border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .brand img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid #60a5fa; flex-shrink: 0; }
+    .brand-title { font-size: 15px; font-weight: 800; color: #fff; line-height: 1.2; }
+    .brand-sub { font-size: 11.5px; color: #93c5fd; margin-top: 2px; }
+    .ver-pill {
+      display: inline-block; background: rgba(96,165,250,0.18); color: #93c5fd;
+      font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; margin: 0 8px;
+    }
+    .nav { display: flex; flex-direction: column; gap: 4px; }
+    .nav button {
+      border: none; background: transparent; color: #c7d8f0; text-align: left;
+      padding: 11px 12px; border-radius: 10px; font-size: 13.5px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; gap: 10px; transition: all 0.14s ease;
+    }
+    .nav button:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .nav button.active { background: #3b82f6; color: #fff; }
+    .sidebar-foot {
+      margin-top: auto; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px; padding: 12px; font-size: 12px; color: #bdd0ea;
+    }
+    .sidebar-foot a { color: #93c5fd; text-decoration: none; font-weight: 700; }
+
+    .main { padding: 20px 26px 56px; max-width: 1240px; width: 100%; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .page-title h1 { font-size: 22px; font-weight: 900; }
+    .page-title p { font-size: 13px; color: var(--muted); }
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 700;
+      cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { background: var(--surface-soft); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-soft { background: var(--accent-soft); border-color: #93c5fd; color: var(--accent-dark); }
+    .btn-amber { background: var(--amber-soft); border-color: #fcd34d; color: #92400e; }
+    .btn-danger { background: var(--red-soft); border-color: #fca5a5; color: var(--red); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    .notice-banner {
+      background: var(--accent-soft); border: 1px solid #93c5fd; color: #1e3a8a;
+      border-radius: 12px; padding: 11px 14px; font-size: 12.8px; margin-bottom: 18px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+    .kpi-label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .kpi-val { font-size: 26px; font-weight: 900; margin-top: 6px; }
+    .kpi-sub { font-size: 12px; color: var(--accent); font-weight: 600; margin-top: 4px; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .card-head h2 { font-size: 16px; font-weight: 800; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: var(--muted); }
+    input, select, textarea {
+      font-family: inherit; font-size: 13.5px; color: var(--ink);
+      background: #fff; border: 1px solid #bfcfe6; border-radius: 9px; padding: 8px 10px; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(29,78,216,0.12); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { background: #142b52; color: #fff; text-align: left; padding: 10px 11px; font-weight: 700; white-space: nowrap; }
+    td { padding: 9px 11px; border-bottom: 1px solid #e3ebf6; vertical-align: middle; }
+    tr:nth-child(even) td { background: #f8fafd; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+    .b-green { background: var(--green-soft); color: var(--green); }
+    .b-amber { background: var(--amber-soft); color: var(--amber); }
+    .b-red { background: var(--red-soft); color: var(--red); }
+    .b-blue { background: var(--accent-soft); color: var(--accent-dark); }
+
+    .bar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .bar-name { width: 170px; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+    .bar-track { flex: 1; height: 14px; background: var(--surface-soft); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #1d4ed8, #3b82f6); border-radius: 999px; }
+    .bar-fill.low { background: linear-gradient(90deg, #b91c1c, #ef4444); }
+    .bar-val { width: 108px; text-align: right; font-size: 12.5px; font-weight: 800; color: var(--accent-dark); }
+
+    .pane { display: none; }
+    .pane.active { display: block; }
+    .toast {
+      position: fixed; bottom: 22px; right: 22px; background: #0f213d; color: #fff;
+      padding: 11px 18px; border-radius: 12px; font-size: 13px; font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.22);
+      opacity: 0; pointer-events: none; transform: translateY(10px); transition: all 0.2s ease; z-index: 99;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .mobile-nav { display: none; }
+    @media (max-width: 860px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .main { padding: 14px 12px 76px; }
+      .mobile-nav {
+        display: flex; position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+        background: #0f213d; padding: 6px; gap: 4px; overflow-x: auto;
+      }
+      .mobile-nav button { flex: 1; min-width: 78px; border: none; background: transparent; color: #c7d8f0; font-size: 11px; font-weight: 700; padding: 8px 4px; border-radius: 8px; }
+      .mobile-nav button.active { background: #3b82f6; color: #fff; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="./avatar.jpg" alt="Trung Phan AI" onerror="this.style.display='none'" />
+        <div>
+          <div class="brand-title">TRUNG PHAN DATA</div>
+          <div class="brand-sub">Dữ Liệu &amp; Kho Vận Hành</div>
+        </div>
+      </div>
+      <span class="ver-pill">v1.0.0 · Bản Cộng Đồng Miễn Phí</span>
+      <nav class="nav" id="sideNav">
+        <button class="active" data-tab="dashboard">📊 Tổng Quan Kho &amp; Sản Lượng</button>
+        <button data-tab="ledger">📥 Nhật Ký Nhập – Xuất – SX</button>
+        <button data-tab="inventory">📦 Tồn Kho &amp; Định Mức</button>
+        <button data-tab="returns">🔄 Đổi Hàng &amp; Chi Phí Lỗi</button>
+        <button data-tab="reports">📑 Nhập CSV &amp; Xuất Báo Cáo</button>
+        <button data-tab="settings">⚙️ Sao Lưu &amp; Cài Đặt</button>
+      </nav>
+      <div class="sidebar-foot">
+        🔒 <b>Dữ liệu lưu ngay trên máy bạn</b> (`localStorage`), gom gọn vào đúng 1 bảng `DATA_NHAP`.<br/><br/>
+        ← <a href="./index.html">Về Trang Chủ Trạm AI</a><br/>
+        🏭 <a href="./quan-ly-doi-nhom.html">App Chấm Công Đội Nhóm</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="page-title">
+          <h1 id="orgHeader">Hệ Thống Dữ Liệu Kho &amp; Vận Hành Mẫu</h1>
+          <p>Gom 30 file thống kê ngày vào 1 bảng duy nhất · Tự tính tồn cuối · Theo dõi đổi hàng · Xuất Excel &amp; Word</p>
+        </div>
+        <div class="top-actions">
+          <button class="btn btn-soft" onclick="loadSampleData(true)">🎲 Nạp Dữ Liệu Mẫu</button>
+          <button class="btn btn-primary" onclick="copyZaloSummary()">📋 Copy Báo Cáo Zalo</button>
+        </div>
+      </div>
+
+      <div class="notice-banner">
+        <span>🛡️ <b>Trung Phan Data v1.0.0 (Dữ liệu giả lập sạch):</b> Thay thế cảnh tạo hàng chục sheet thống kê ngày rời rạc. Cần may đo riêng theo biểu mẫu kho/sản xuất nội bộ? Nhắn trực tiếp Fanpage <b>Trung Phan AI</b>.</span>
+        <button class="btn btn-sm btn-soft" onclick="switchTab('settings')">💾 Sao lưu JSON</button>
+      </div>
+
+      <!-- TAB 1: DASHBOARD -->
+      <section class="pane active" id="pane-dashboard">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:16px;">
+          <div class="card">
+            <div class="card-head">
+              <h2>📦 Biểu đồ tồn kho hiện tại so với định mức</h2>
+              <span class="badge b-blue" id="dashMonthBadge"></span>
+            </div>
+            <div id="stockBars"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h2>🔔 Cảnh báo kho &amp; đổi hàng cần xử lý</h2>
+              <span class="badge b-amber">Tự động đối chiếu</span>
+            </div>
+            <div id="dashAlerts" style="display:flex; flex-direction:column; gap:10px; font-size:13px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: UNIFIED LEDGER (DATA_NHAP) -->
+      <section class="pane" id="pane-ledger">
+        <div class="card">
+          <div class="card-head"><h2>➕ Ghi Phiếu Nhập / Xuất / Sản Xuất Mới (vào 1 bảng DATA_NHAP)</h2></div>
+          <div class="form-grid">
+            <label class="field">Ngày phát sinh<input type="date" id="txDate" /></label>
+            <label class="field">Mã phiếu<input id="txRef" placeholder="VD: PN05 / PX04 / SX02" /></label>
+            <label class="field">Loại phiếu
+              <select id="txType">
+                <option value="NHAP">📥 Nhập kho (+)</option>
+                <option value="XUAT">📤 Xuất kho (-)</option>
+                <option value="SAN_XUAT">🏭 Nhập từ sản xuất (+)</option>
+              </select>
+            </label>
+            <label class="field">Mã vật tư / hàng hóa<select id="txItem"></select></label>
+            <label class="field">Số lượng<input id="txQty" type="number" step="0.1" value="10" /></label>
+            <label class="field">Ghi chú / Lô / Ca<input id="txNote" placeholder="VD: Ca 1 · Lô A12" /></label>
+          </div>
+          <button class="btn btn-primary" onclick="addTransaction()">✅ Lưu Phiếu Vào DATA_NHAP</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>📑 Nhật Ký Giao Dịch Hằng Ngày (<span id="txCount">0</span> phiếu)</h2>
+            <div class="top-actions">
+              <select id="txFilterType" onchange="renderLedger()">
+                <option value="">Tất cả loại phiếu</option>
+                <option value="NHAP">Nhập kho</option>
+                <option value="XUAT">Xuất kho</option>
+                <option value="SAN_XUAT">Sản xuất</option>
+              </select>
+              <input id="txSearch" placeholder="🔍 Tìm mã phiếu / mã hàng..." oninput="renderLedger()" />
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ngày</th><th>Mã phiếu</th><th>Loại</th><th>Mã hàng</th><th>Tên hàng</th>
+                  <th class="num">Số lượng</th><th>ĐVT</th><th>Ghi chú</th><th>Xóa</th>
+                </tr>
+              </thead>
+              <tbody id="txTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: INVENTORY & ITEMS -->
+      <section class="pane" id="pane-inventory">
+        <div class="card">
+          <div class="card-head"><h2>➕ Thêm Mã Vật Tư / Thành Phẩm Mới</h2></div>
+          <div class="form-grid">
+            <label class="field">Mã hàng<input id="itCode" placeholder="VD: VT006" /></label>
+            <label class="field">Tên hàng hóa / vật tư<input id="itName" placeholder="VD: Bao bì PP 25kg" /></label>
+            <label class="field">Nhóm hàng<input id="itGroup" placeholder="VD: Bao bì / Nguyên liệu" /></label>
+            <label class="field">Đơn vị tính<input id="itUnit" placeholder="VD: cuộn / bao / kg" value="cuộn" /></label>
+            <label class="field">Tồn đầu kỳ<input id="itOpen" type="number" step="0.1" value="0" /></label>
+            <label class="field">Tồn tối thiểu cảnh báo<input id="itMin" type="number" step="0.1" value="10" /></label>
+          </div>
+          <button class="btn btn-primary" onclick="addItem()">➕ Lưu Mã Hàng</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>📦 Bảng Tổng Hợp Tồn Kho Tự Động (Tồn đầu + Nhập/SX − Xuất)</h2>
+            <input id="invSearch" placeholder="🔍 Tìm theo mã hoặc tên hàng..." oninput="renderInventory()" style="min-width:240px;" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mã hàng</th><th>Tên hàng</th><th>Nhóm</th><th>ĐVT</th>
+                  <th class="num">Tồn đầu</th><th class="num">Tổng nhập / SX</th><th class="num">Tổng xuất</th>
+                  <th class="num">Tồn cuối</th><th class="num">Định mức tối thiểu</th><th>Cảnh báo</th>
+                </tr>
+              </thead>
+              <tbody id="invTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: RETURNS & DEFECT COSTS -->
+      <section class="pane" id="pane-returns">
+        <div class="card">
+          <div class="card-head"><h2>🔄 Ghi Nhận Đổi Hàng / Sự Cố &amp; Chi Phí Phát Sinh</h2></div>
+          <div class="form-grid">
+            <label class="field">Ngày ghi nhận<input type="date" id="rtDate" /></label>
+            <label class="field">Mã hàng liên quan<select id="rtItem"></select></label>
+            <label class="field">Số lượng đổi / lỗi<input id="rtQty" type="number" step="0.1" value="2" /></label>
+            <label class="field">Chi phí phát sinh (VNĐ)<input id="rtCost" type="number" step="10000" value="450000" /></label>
+            <label class="field">Nguyên nhân<input id="rtReason" placeholder="VD: Rách bao bì khi vận chuyển" /></label>
+            <label class="field">Trạng thái
+              <select id="rtStatus">
+                <option>Đang xử lý</option>
+                <option>Đã đổi xong</option>
+                <option>Đã lập biên bản</option>
+              </select>
+            </label>
+          </div>
+          <button class="btn btn-primary" onclick="addReturn()">➕ Ghi Nhận Sự Cố / Đổi Hàng</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>📋 Danh Sách Đổi Hàng &amp; Chi Phí (<span id="rtTotalCost">0 đ</span>)</h2>
+            <button class="btn btn-amber" onclick="exportReturnWord()">📄 Xuất Biên Bản Đổi Hàng (.doc)</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ngày</th><th>Mã hàng</th><th>Tên hàng</th><th class="num">Số lượng</th>
+                  <th class="num">Chi phí ước tính</th><th>Nguyên nhân</th><th>Trạng thái</th><th>Xóa</th>
+                </tr>
+              </thead>
+              <tbody id="rtTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: CSV IMPORT & EXPORTS -->
+      <section class="pane" id="pane-reports">
+        <div class="card">
+          <div class="card-head">
+            <h2>📥 Nhập Hàng Loạt Phiếu Nhập/Xuất Từ Excel (CSV)</h2>
+            <button class="btn btn-soft" onclick="fillCsvDemo()">📋 Dán 4 Phiếu Mẫu Đối Chiếu</button>
+          </div>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">
+            Định dạng mỗi dòng: <code>Ngày(YYYY-MM-DD), Mã phiếu, Loại(NHAP/XUAT/SAN_XUAT), Mã hàng, Số lượng, Ghi chú</code>. Hệ thống kiểm tra khớp Mã hàng trước khi ghi nhận.
+          </p>
+          <textarea id="csvBox" rows="5" style="width:100%; font-family:Consolas,monospace;" placeholder="2026-12-08,PN09,NHAP,VT001,15,Nhập bổ sung đợt 2"></textarea>
+          <div class="top-actions" style="margin-top:10px;">
+            <button class="btn btn-soft" onclick="previewCsv()">🔍 Kiểm Tra Trước</button>
+            <button class="btn btn-primary" onclick="commitCsv()">✅ Ghi Nhận Dòng Hợp Lệ</button>
+          </div>
+          <div id="csvPreview" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>📤 Xuất Báo Cáo Thống Kê Chuẩn Excel &amp; Word</h2></div>
+          <div class="top-actions">
+            <button class="btn btn-soft" onclick="exportDataNhapCsv()">⬇️ Xuất Nhật Ký DATA_NHAP.csv</button>
+            <button class="btn btn-primary" onclick="exportStockCsv()">⬇️ Xuất Bảng Tồn Kho (.csv)</button>
+            <button class="btn btn-amber" onclick="exportSummaryWord()">📄 Xuất Báo Cáo Vận Hành Word (.doc)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: SETTINGS & BACKUP -->
+      <section class="pane" id="pane-settings">
+        <div class="card">
+          <div class="card-head"><h2>⚙️ Thông Tin Kho / Đơn Vị</h2></div>
+          <div class="form-grid">
+            <label class="field">Tên đơn vị / kho hiển thị<input id="cfgOrg" /></label>
+          </div>
+          <button class="btn btn-primary" onclick="saveSettings()">💾 Lưu Cài Đặt</button>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>💾 Sao Lưu &amp; Khôi Phục Dữ Liệu (.json)</h2></div>
+          <div class="top-actions">
+            <button class="btn btn-primary" onclick="backupJson()">⬇️ Tải File Sao Lưu (.json)</button>
+            <label class="btn btn-soft" style="cursor:pointer;">
+              ⬆️ Khôi Phục File (.json)
+              <input type="file" accept=".json" style="display:none;" onchange="restoreJson(event)" />
+            </label>
+            <button class="btn btn-danger" onclick="clearAll()">🗑️ Xóa Trắng Nhập Dữ Liệu Thật</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="mobile-nav" id="mobileNav">
+    <button class="active" data-tab="dashboard">📊 Tổng Quan</button>
+    <button data-tab="ledger">📥 Nhập Xuất</button>
+    <button data-tab="inventory">📦 Tồn Kho</button>
+    <button data-tab="returns">🔄 Đổi Hàng</button>
+    <button data-tab="reports">📑 Báo Cáo</button>
+    <button data-tab="settings">⚙️ Sao Lưu</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORE_KEY = "trungphan_data_warehouse_v1";
+    const todayStr = new Date().toISOString().slice(0, 10);
+
+    const DEFAULT_STATE = () => ({
+      settings: { orgName: "Kho & Dữ Liệu Vận Hành Mẫu (Trạm AI Bình Dân)" },
+      items: [
+        { code: "VT001", name: "Cuộn dây tưới tiêu chuẩn", group: "Vật tư chính", unit: "cuộn", open: 0, min: 15 },
+        { code: "VT002", name: "Bao bì đóng gói 25kg", group: "Bao bì", unit: "bao", open: 120, min: 80 },
+        { code: "NL003", name: "Nguyên liệu nền hữu cơ loại 1", group: "Nguyên liệu", unit: "kg", open: 500, min: 300 },
+        { code: "TP004", name: "Thành phẩm đóng bao lô chuẩn", group: "Thành phẩm", unit: "bao", open: 40, min: 50 },
+        { code: "VT005", name: "Chỉ khâu bao & tem nhãn", group: "Phụ liệu", unit: "cuộn", open: 18, min: 20 }
+      ],
+      transactions: [
+        { id: "t1", date: todayStr, ref: "PN01", type: "NHAP", code: "VT001", qty: 20, note: "Nhập lô đầu tuần" },
+        { id: "t2", date: todayStr, ref: "PX01", type: "XUAT", code: "VT001", qty: 5, note: "Xuất cho Tổ A" },
+        { id: "t3", date: todayStr, ref: "PN03", type: "NHAP", code: "VT001", qty: 10, note: "Nhập bổ sung" },
+        { id: "t4", date: todayStr, ref: "PX03", type: "XUAT", code: "VT001", qty: 7, note: "Xuất cho Tổ B (Tồn còn 18)" },
+        { id: "t5", date: todayStr, ref: "SX01", type: "SAN_XUAT", code: "TP004", qty: 85, note: "Sản lượng Ca 1" },
+        { id: "t6", date: todayStr, ref: "PX04", type: "XUAT", code: "TP004", qty: 60, note: "Giao đại lý khu vực 1" },
+        { id: "t7", date: todayStr, ref: "PX05", type: "XUAT", code: "VT005", qty: 6, note: "Cấp tổ đóng gói" }
+      ],
+      returns: [
+        { id: "r1", date: todayStr, code: "TP004", qty: 3, cost: 420000, reason: "Rách 3 bao trong lúc bốc xếp", status: "Đã lập biên bản" },
+        { id: "r2", date: todayStr, code: "VT002", qty: 10, cost: 180000, reason: "Lệch màu in lô bao bì", status: "Đang xử lý" }
+      ]
+    });
+
+    let state = null;
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) { state = JSON.parse(raw); return; }
+      } catch {}
+      state = DEFAULT_STATE();
+      saveState();
+    }
+    function saveState() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+    function fmtVnd(n) { return Math.round(n || 0).toLocaleString("vi-VN") + " đ"; }
+    function showToast(msg) {
+      const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".pane").forEach(p => p.classList.remove("active"));
+      document.getElementById("pane-" + tab).classList.add("active");
+      document.querySelectorAll("#sideNav button, #mobileNav button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      renderAll();
+    }
+    document.querySelectorAll("#sideNav button, #mobileNav button").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+
+    function calcInventory() {
+      return state.items.map(it => {
+        let totalIn = 0, totalOut = 0;
+        state.transactions.filter(t => t.code === it.code).forEach(t => {
+          if (t.type === "XUAT") totalOut += Number(t.qty || 0);
+          else totalIn += Number(t.qty || 0);
+        });
+        const closing = Number(it.open || 0) + totalIn - totalOut;
+        return { ...it, totalIn, totalOut, closing, low: closing < Number(it.min || 0) };
+      });
+    }
+
+    function renderDashboard() {
+      const inv = calcInventory();
+      const lowItems = inv.filter(x => x.low);
+      const totalRetCost = state.returns.reduce((a, b) => a + Number(b.cost || 0), 0);
+      const prodCount = state.transactions.filter(t => t.type === "SAN_XUAT").reduce((a, b) => a + Number(b.qty || 0), 0);
+
+      document.getElementById("orgHeader").textContent = state.settings.orgName;
+      document.getElementById("dashMonthBadge").textContent = "Cập nhật " + todayStr;
+
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi"><div class="kpi-label">Tổng mã vật tư / hàng</div><div class="kpi-val">${inv.length} mã</div><div class="kpi-sub">Đang quản lý tập trung</div></div>
+        <div class="kpi"><div class="kpi-label">Dưới định mức tồn</div><div class="kpi-val" style="color:${lowItems.length ? "var(--red)" : "var(--green)"};">${lowItems.length} mã</div><div class="kpi-sub">${lowItems.length ? "Cần đặt bổ sung sớm" : "Tất cả đều an toàn"}</div></div>
+        <div class="kpi"><div class="kpi-label">Phiếu đã ghi (DATA_NHAP)</div><div class="kpi-val">${state.transactions.length} phiếu</div><div class="kpi-sub">Sản lượng nhập SX: ${prodCount}</div></div>
+        <div class="kpi"><div class="kpi-label">Chi phí đổi / lỗi hàng</div><div class="kpi-val">${fmtVnd(totalRetCost)}</div><div class="kpi-sub">${state.returns.length} sự cố đã ghi nhận</div></div>
+      `;
+
+      const maxStock = Math.max(1, ...inv.map(i => Math.max(i.closing, i.min)));
+      document.getElementById("stockBars").innerHTML = inv.map(i => `
+        <div class="bar-row">
+          <div class="bar-name">${i.code} · ${i.name.slice(0, 18)}</div>
+          <div class="bar-track"><div class="bar-fill ${i.low ? "low" : ""}" style="width:${Math.max(4, Math.min(100, Math.round((i.closing / maxStock) * 100)))}%"></div></div>
+          <div class="bar-val" style="color:${i.low ? "var(--red)" : "var(--accent-dark)"};">${i.closing} ${i.unit}</div>
+        </div>
+      `).join("");
+
+      const alerts = [];
+      lowItems.forEach(i => {
+        alerts.push(`<div style="background:var(--red-soft);color:var(--red);padding:10px 12px;border-radius:10px;">⚠️ <b>${i.code} (${i.name})</b> chỉ còn <b>${i.closing} ${i.unit}</b> (thấp hơn định mức ${i.min}).</div>`);
+      });
+      if (!lowItems.length) {
+        alerts.push(`<div style="background:var(--green-soft);color:var(--green);padding:10px 12px;border-radius:10px;">✅ Tất cả mã hàng đều trên định mức tồn kho tối thiểu.</div>`);
+      }
+      const openRet = state.returns.filter(r => r.status === "Đang xử lý");
+      if (openRet.length) {
+        alerts.push(`<div style="background:var(--amber-soft);color:#92400e;padding:10px 12px;border-radius:10px;">🔄 Còn <b>${openRet.length} phiếu đổi hàng</b> ở trạng thái Đang xử lý.</div>`);
+      }
+      alerts.push(`<div style="background:var(--surface-soft);color:var(--muted);padding:10px 12px;border-radius:10px;">💡 Mã mẫu <b>VT001</b> (Nhập 20+10, Xuất 5+7) → Tồn tự tính đúng <b>18 cuộn</b> để bạn đối chiếu dễ dàng.</div>`);
+      document.getElementById("dashAlerts").innerHTML = alerts.join("");
+    }
+
+    function populateItemSelects() {
+      const opts = state.items.map(i => `<option value="${i.code}">${i.code} — ${i.name} (${i.unit})</option>`).join("");
+      document.getElementById("txItem").innerHTML = opts;
+      document.getElementById("rtItem").innerHTML = opts;
+    }
+
+    function renderLedger() {
+      const fType = document.getElementById("txFilterType").value;
+      const q = (document.getElementById("txSearch").value || "").toLowerCase();
+      const list = state.transactions.filter(t => (!fType || t.type === fType) && `${t.ref} ${t.code} ${t.note}`.toLowerCase().includes(q));
+      document.getElementById("txCount").textContent = list.length;
+      document.getElementById("txTbody").innerHTML = list.slice().reverse().map(t => {
+        const it = state.items.find(i => i.code === t.code) || { name: "?", unit: "" };
+        const badge = t.type === "XUAT" ? `<span class="badge b-amber">Xuất (-)</span>` : t.type === "SAN_XUAT" ? `<span class="badge b-blue">Sản xuất (+)</span>` : `<span class="badge b-green">Nhập (+)</span>`;
+        return `<tr>
+          <td>${t.date}</td><td><b>${t.ref}</b></td><td>${badge}</td><td><b>${t.code}</b></td><td>${it.name}</td>
+          <td class="num">${t.qty}</td><td>${it.unit}</td><td>${t.note || ""}</td>
+          <td><button class="btn btn-sm btn-danger" onclick="delTx('${t.id}')">Xóa</button></td>
+        </tr>`;
+      }).join("");
+    }
+
+    window.addTransaction = function() {
+      const date = document.getElementById("txDate").value || todayStr;
+      const ref = document.getElementById("txRef").value.trim().toUpperCase() || ("PH" + (state.transactions.length + 1));
+      const type = document.getElementById("txType").value;
+      const code = document.getElementById("txItem").value;
+      const qty = Number(document.getElementById("txQty").value || 0);
+      const note = document.getElementById("txNote").value.trim();
+      if (!code || qty <= 0) return showToast("⚠️ Vui lòng chọn mã hàng và số lượng > 0!");
+      state.transactions.push({ id: "t" + Date.now(), date, ref, type, code, qty, note });
+      saveState(); document.getElementById("txRef").value = ""; document.getElementById("txNote").value = "";
+      renderAll(); showToast("✅ Đã ghi phiếu " + ref + " vào DATA_NHAP!");
+    };
+    window.delTx = function(id) {
+      state.transactions = state.transactions.filter(t => t.id !== id);
+      saveState(); renderAll();
+    };
+
+    function renderInventory() {
+      const q = (document.getElementById("invSearch").value || "").toLowerCase();
+      const inv = calcInventory().filter(i => `${i.code} ${i.name} ${i.group}`.toLowerCase().includes(q));
+      document.getElementById("invTbody").innerHTML = inv.map(i => `<tr>
+        <td><b>${i.code}</b></td><td><b>${i.name}</b></td><td>${i.group}</td><td>${i.unit}</td>
+        <td class="num">${i.open}</td><td class="num" style="color:var(--green);">+${i.totalIn}</td>
+        <td class="num" style="color:var(--amber);">-${i.totalOut}</td>
+        <td class="num" style="color:${i.low ? "var(--red)" : "var(--accent-dark)"};">${i.closing}</td>
+        <td class="num">${i.min}</td>
+        <td><span class="badge ${i.low ? "b-red" : "b-green"}">${i.low ? "⚠️ Sắp hết" : "✓ Ổn định"}</span></td>
+      </tr>`).join("");
+    }
+
+    window.addItem = function() {
+      const code = document.getElementById("itCode").value.trim().toUpperCase();
+      const name = document.getElementById("itName").value.trim();
+      const group = document.getElementById("itGroup").value.trim() || "Vật tư";
+      const unit = document.getElementById("itUnit").value.trim() || "cái";
+      const open = Number(document.getElementById("itOpen").value || 0);
+      const min = Number(document.getElementById("itMin").value || 0);
+      if (!code || !name) return showToast("⚠️ Nhập đủ Mã hàng và Tên hàng!");
+      if (state.items.some(i => i.code === code)) return showToast("⚠️ Mã hàng đã tồn tại!");
+      state.items.push({ code, name, group, unit, open, min });
+      saveState(); document.getElementById("itCode").value = ""; document.getElementById("itName").value = "";
+      renderAll(); showToast("✅ Đã thêm mã " + code);
+    };
+
+    function renderReturns() {
+      const total = state.returns.reduce((a, b) => a + Number(b.cost || 0), 0);
+      document.getElementById("rtTotalCost").textContent = fmtVnd(total);
+      document.getElementById("rtTbody").innerHTML = state.returns.slice().reverse().map(r => {
+        const it = state.items.find(i => i.code === r.code) || { name: "?" };
+        return `<tr>
+          <td>${r.date}</td><td><b>${r.code}</b></td><td>${it.name}</td><td class="num">${r.qty}</td>
+          <td class="num" style="color:var(--red);">${fmtVnd(r.cost)}</td><td>${r.reason}</td>
+          <td><span class="badge ${r.status === "Đang xử lý" ? "b-amber" : "b-green"}">${r.status}</span></td>
+          <td><button class="btn btn-sm btn-danger" onclick="delRet('${r.id}')">Xóa</button></td>
+        </tr>`;
+      }).join("");
+    }
+
+    window.addReturn = function() {
+      const date = document.getElementById("rtDate").value || todayStr;
+      const code = document.getElementById("rtItem").value;
+      const qty = Number(document.getElementById("rtQty").value || 0);
+      const cost = Number(document.getElementById("rtCost").value || 0);
+      const reason = document.getElementById("rtReason").value.trim() || "Lỗi phát sinh";
+      const status = document.getElementById("rtStatus").value;
+      if (!code || qty <= 0) return showToast("⚠️ Chọn mã hàng và số lượng > 0!");
+      state.returns.push({ id: "r" + Date.now(), date, code, qty, cost, reason, status });
+      saveState(); document.getElementById("rtReason").value = ""; renderAll();
+      showToast("✅ Đã ghi nhận sự cố đổi hàng!");
+    };
+    window.delRet = function(id) { state.returns = state.returns.filter(r => r.id !== id); saveState(); renderAll(); };
+
+    let csvParsed = [];
+    window.fillCsvDemo = function() {
+      document.getElementById("csvBox").value =
+        `${todayStr},PN09,NHAP,VT005,15,Nhập bổ sung chỉ khâu\n${todayStr},SX02,SAN_XUAT,TP004,40,Ca 2 hoàn thành\n${todayStr},PX09,XUAT,VT002,30,Xuất tổ đóng gói\n${todayStr},PX10,XUAT,MA_LOI,5,Thử phát hiện mã sai`;
+      previewCsv();
+    };
+    window.previewCsv = function() {
+      const lines = (document.getElementById("csvBox").value || "").trim().split(/\r?\n/).filter(Boolean);
+      const codes = new Set(state.items.map(i => i.code));
+      csvParsed = [];
+      let ok = 0, err = 0;
+      const rows = lines.map(l => {
+        const [date, ref, typeRaw, codeRaw, qtyRaw, note = ""] = l.split(/[,;\t]/).map(s => s.trim());
+        const type = (typeRaw || "NHAP").toUpperCase();
+        const code = (codeRaw || "").toUpperCase();
+        const qty = Number(qtyRaw || 0);
+        const valid = /^\d{4}-\d{2}-\d{2}$/.test(date) && codes.has(code) && qty > 0 && ["NHAP","XUAT","SAN_XUAT"].includes(type);
+        if (valid) { ok++; csvParsed.push({ id: "t" + Date.now() + Math.random(), date, ref, type, code, qty, note }); } else err++;
+        return `<tr><td>${date}</td><td>${ref}</td><td>${type}</td><td><b>${code}</b></td><td class="num">${qty}</td><td><span class="badge ${valid ? "b-green" : "b-red"}">${valid ? "✓ Hợp lệ" : "✗ Lỗi mã/dữ liệu"}</span></td></tr>`;
+      }).join("");
+      document.getElementById("csvPreview").innerHTML = `<div style="margin-bottom:8px;"><b>Đối chiếu:</b> <span class="badge b-green">${ok} hợp lệ</span> <span class="badge b-red">${err} lỗi</span></div><div class="table-wrap"><table><thead><tr><th>Ngày</th><th>Phiếu</th><th>Loại</th><th>Mã hàng</th><th class="num">SL</th><th>Trạng thái</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    };
+    window.commitCsv = function() {
+      if (!csvParsed.length) previewCsv();
+      if (!csvParsed.length) return showToast("⚠️ Không có dòng hợp lệ!");
+      state.transactions.push(...csvParsed); saveState(); renderAll();
+      showToast(`✅ Đã ghi ${csvParsed.length} phiếu vào DATA_NHAP!`);
+    };
+
+    function dl(name, content, mime) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+      a.download = name; a.click();
+    }
+    window.exportDataNhapCsv = function() {
+      const lines = ["Ngay,MaPhieu,Loai,MaHang,SoLuong,GhiChu", ...state.transactions.map(t => [t.date, t.ref, t.type, t.code, t.qty, `"${(t.note||"").replace(/"/g,'""')}"`].join(","))];
+      dl(`DATA_NHAP_KHO_${todayStr}.csv`, "\uFEFF" + lines.join("\n"), "text/csv;charset=utf-8;");
+      showToast("⬇️ Đã xuất DATA_NHAP_KHO.csv!");
+    };
+    window.exportStockCsv = function() {
+      const lines = ["MaHang,TenHang,DVT,TonDau,TongNhapSX,TongXuat,TonCuoi,DinhMuc", ...calcInventory().map(i => [i.code, `"${i.name}"`, i.unit, i.open, i.totalIn, i.totalOut, i.closing, i.min].join(","))];
+      dl(`TON_KHO_TONG_HOP_${todayStr}.csv`, "\uFEFF" + lines.join("\n"), "text/csv;charset=utf-8;");
+      showToast("⬇️ Đã xuất Bảng Tồn Kho!");
+    };
+    window.exportSummaryWord = function() {
+      const inv = calcInventory();
+      const html = `<html><head><meta charset="utf-8"><style>body{font-family:"Times New Roman",serif;font-size:13pt;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #333;padding:6px 8px;}th{background:#edf2f9;}.r{text-align:right;}</style></head><body><h2 style="text-align:center;">BÁO CÁO TỔNG HỢP KHO &amp; VẬN HÀNH (${todayStr})</h2><p style="text-align:center;">Đơn vị: <b>${state.settings.orgName}</b></p><table><thead><tr><th>Mã</th><th>Tên hàng</th><th>ĐVT</th><th>Tồn đầu</th><th>Nhập/SX</th><th>Xuất</th><th>Tồn cuối</th></tr></thead><tbody>${inv.map(i=>`<tr><td>${i.code}</td><td>${i.name}</td><td>${i.unit}</td><td class="r">${i.open}</td><td class="r">${i.totalIn}</td><td class="r">${i.totalOut}</td><td class="r"><b>${i.closing}</b></td></tr>`).join("")}</tbody></table></body></html>`;
+      dl(`BAO_CAO_KHO_${todayStr}.doc`, "\uFEFF" + html, "application/msword;charset=utf-8;");
+      showToast("📄 Đã xuất Báo cáo Kho Word (.doc)!");
+    };
+    window.exportReturnWord = function() {
+      const total = state.returns.reduce((a, b) => a + Number(b.cost || 0), 0);
+      const html = `<html><head><meta charset="utf-8"><style>body{font-family:"Times New Roman",serif;font-size:13pt;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #333;padding:6px 8px;}th{background:#fef3c7;}.r{text-align:right;}</style></head><body><h2 style="text-align:center;">BIÊN BẢN TỔNG HỢP ĐỔI HÀNG &amp; CHI PHÍ LỖI (${todayStr})</h2><p>Đơn vị: <b>${state.settings.orgName}</b></p><table><thead><tr><th>Ngày</th><th>Mã hàng</th><th>SL</th><th>Chi phí</th><th>Nguyên nhân</th><th>Trạng thái</th></tr></thead><tbody>${state.returns.map(r=>`<tr><td>${r.date}</td><td>${r.code}</td><td class="r">${r.qty}</td><td class="r">${fmtVnd(r.cost)}</td><td>${r.reason}</td><td>${r.status}</td></tr>`).join("")}<tr><td colspan="3"><b>TỔNG CHI PHÍ</b></td><td class="r"><b>${fmtVnd(total)}</b></td><td colspan="2"></td></tr></tbody></table></body></html>`;
+      dl(`BIEN_BAN_DOI_HANG_${todayStr}.doc`, "\uFEFF" + html, "application/msword;charset=utf-8;");
+      showToast("📄 Đã xuất Biên bản Đổi hàng (.doc)!");
+    };
+    window.copyZaloSummary = function() {
+      const inv = calcInventory();
+      const low = inv.filter(i => i.low);
+      const txt = `BÁO CÁO NHANH KHO & VẬN HÀNH (${todayStr})\nĐơn vị: ${state.settings.orgName}\n• Tổng phiếu đã ghi: ${state.transactions.length}\n• Cảnh báo dưới định mức (${low.length}): ${low.length ? low.map(x=>`${x.code} còn ${x.closing} ${x.unit}`).join(", ") : "Không có"}\n\nTồn cuối các mã chính:\n${inv.map(i=>`- ${i.code} (${i.name}): ${i.closing} ${i.unit}`).join("\n")}`;
+      navigator.clipboard.writeText(txt).then(() => showToast("📋 Đã copy báo cáo kho sẵn sàng dán Zalo!"));
+    };
+
+    window.loadSampleData = function(ask) {
+      if (ask && !confirm("Nạp lại bộ dữ liệu kho & vận hành mẫu?")) return;
+      state = DEFAULT_STATE(); saveState(); renderAll(); showToast("🎲 Đã nạp dữ liệu mẫu!");
+    };
+    window.saveSettings = function() { state.settings.orgName = document.getElementById("cfgOrg").value.trim() || "Kho mẫu"; saveState(); renderAll(); showToast("💾 Đã lưu cài đặt!"); };
+    window.backupJson = function() { dl(`SAO_LUU_TRUNG_PHAN_DATA_${todayStr}.json`, JSON.stringify(state, null, 2), "application/json"); showToast("⬇️ Đã tải file sao lưu JSON!"); };
+    window.restoreJson = function(ev) {
+      const f = ev.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { try { const o = JSON.parse(r.result); if (!o.items || !o.transactions) throw 0; state = o; saveState(); renderAll(); showToast("✅ Đã khôi phục dữ liệu!"); } catch { showToast("⚠️ File JSON không hợp lệ!"); } };
+      r.readAsText(f, "utf-8");
+    };
+    window.clearAll = function() {
+      if (!confirm("Xóa toàn bộ dữ liệu mẫu để nhập mới?")) return;
+      state.items = []; state.transactions = []; state.returns = []; saveState(); renderAll(); showToast("🗑️ Đã làm trống!");
+    };
+
+    function renderAll() {
+      populateItemSelects();
+      renderDashboard();
+      renderLedger();
+      renderInventory();
+      renderReturns();
+      document.getElementById("cfgOrg").value = state.settings.orgName;
+    }
+
+    document.getElementById("txDate").value = todayStr;
+    document.getElementById("rtDate").value = todayStr;
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>

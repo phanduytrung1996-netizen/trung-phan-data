@@ -1,0 +1,14 @@
+{
+  "name": "trung-phan-data-du-lieu-kho",
+  "version": "1.0.0",
+  "private": false,
+  "license": "MIT",
+  "description": "Phần mềm Quản lý Dữ liệu Vận hành, Kho & Thống kê hằng ngày miễn phí 100% — Trung Phan AI (Trạm AI Bình Dân)",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
